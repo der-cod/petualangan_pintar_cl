@@ -2,10 +2,220 @@
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Petualangan Pintar</title><meta name="theme-color" content="#0F2A43">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMEYyQTQzIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIxNTAiIGZpbGw9IiNGMkE5MDAiLz48dGV4dCB4PSIyNTYiIHk9IjMxMCIgZm9udC1zaXplPSIxNzAiIGZvbnQtd2VpZ2h0PSI4MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMwRjJBNDMiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj7Dl8O3PC90ZXh0Pjwvc3ZnPgo="><style>:root{--langit:#EAF6FF;--tinta:#0F2A43;--surya:#F2A900;--daun:#1F8A63;--ungu:#5B3FB5;--salah:#B83257;--garis:#B9D7EE;--putih:#fff}
+@media(prefers-color-scheme:dark){:root{--langit:#0B1B2B;--tinta:#E8F3FC;--garis:#2A4A66;--putih:#12293D;--daun:#4FD1A0;--ungu:#B7A3FF;--salah:#FF8FA8}}
+*{box-sizing:border-box}body{margin:0;background:var(--langit);color:var(--tinta);font:18px/1.6 ui-rounded,Nunito,"Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#0F2A43;color:#fff}
+.brand{font-size:1.4rem;font-weight:800;color:var(--surya);text-decoration:none}
+nav a{color:#fff;text-decoration:none;padding:.6rem .8rem;border-radius:12px;display:inline-block;min-height:44px}nav a:hover{background:#ffffff22}
+main{max-width:760px;margin:0 auto;padding:1.25rem 1rem 4rem}h1{font-size:2rem;line-height:1.2}h2{margin-top:2rem}
+.panel{background:var(--putih);border:2px solid var(--garis);border-radius:20px;padding:1rem 1.25rem;margin:1rem 0}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:.6rem 1.2rem;border-radius:14px;border:2px solid var(--tinta);background:var(--surya);color:#0F2A43;cursor:pointer;text-decoration:none;display:inline-block}
+button.opsi{display:block;width:100%;text-align:left;background:var(--putih);color:var(--tinta);margin:.5rem 0;border-color:var(--garis)}
+button.opsi:hover{border-color:var(--ungu)}button.benar{border-color:var(--daun);background:var(--daun);color:#fff}button.salah{border-color:var(--salah)}
+:focus-visible{outline:4px solid var(--ungu);outline-offset:2px}
+.stat{display:inline-block;margin:0 1.5rem .5rem 0}.stat b{font-size:2rem;display:block}
+.bar{height:16px;background:var(--garis);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--daun)}
+svg{display:block;width:100%;height:auto;margin:.5rem 0}input{font:inherit;padding:.6rem;border-radius:12px;border:2px solid var(--garis);width:100%;background:var(--putih);color:var(--tinta)}
+label{display:block;margin:.8rem 0 .2rem;font-weight:700}.fb{border-left:6px solid var(--daun);padding-left:1rem;margin:1rem 0}.fb.x{border-color:var(--salah)}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
+</style>
 </head><body>
 <header><a href="#/" class="brand">Petualangan Pintar</a>
 <nav><a href="#/">Beranda</a><a href="#/materi">Belajar</a><a href="#/latihan">Latihan</a><a href="#/orangtua">Orang tua</a></nav></header>
 <main id="app" tabindex="-1"></main>
-<script type="module" src="src/ui/app.js"></script>
+<script>(function(){
+'use strict';
+// Fungsi matematika murni (tanpa DOM) agar mudah diuji.
+const factors = n => { const r = []; for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i); return r; };
+const isPrime = n => n > 1 && factors(n).length === 2;
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[rnd(0, arr.length - 1)];
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+
+// Bentuk soal: {kompetensi, level, q, options, answerIndex, hint, explain, errorTag}
+function build(base, correct, wrongs) {
+  const opts = shuffle([correct, ...wrongs]);
+  return { ...base, options: opts.map(String), answerIndex: opts.indexOf(correct) };
+}
+const uniqueWrongs = (correct, cands, n = 3) => [...new Set(cands.filter(x => x !== correct && x > 0))].slice(0, n);
+const NAMA = ['Ayu', 'Budi', 'Citra', 'Dimas', 'Rani', 'Fajar'];
+const BENDA = ['kue', 'permen', 'kelereng', 'stiker'];
+
+const generators = {
+  faktor() {
+    const N = pick([12, 16, 18, 20, 24, 28, 30, 36, 40, 42, 48, 60]);
+    const f = pick(factors(N).filter(x => x > 1 && x < N));
+    const bad = []; for (let x = 2; x < N && bad.length < 8; x++) if (N % x !== 0) bad.push(x);
+    return build({ kompetensi: 'faktor', level: 1, q: `Manakah yang merupakan faktor dari ${N}?`,
+      hint: `Faktor adalah bilangan yang membagi ${N} tanpa sisa.`,
+      explain: `${N} ÷ ${f} = ${N / f} tanpa sisa, jadi ${f} adalah faktor dari ${N}. Bilangan lain menyisakan sisa jika membagi ${N}.`,
+      errorTag: 'Mengira faktor sama dengan kelipatan' }, f, shuffle(bad).slice(0, 3));
+  },
+  kelipatan() {
+    const k = pick([3, 4, 5, 6, 7, 8, 9]); const m = rnd(3, 9); const c = k * m;
+    const w = []; for (let x = c - 3; x <= c + 3; x++) if (x > 0 && x % k !== 0) w.push(x);
+    return build({ kompetensi: 'kelipatan', level: 2, q: `Manakah yang merupakan kelipatan ${k}?`,
+      hint: `Kelipatan ${k} didapat dari ${k} × 1, ${k} × 2, ${k} × 3, dan seterusnya.`,
+      explain: `${c} = ${k} × ${m}, jadi ${c} adalah kelipatan ${k}. Bilangan lain tidak bisa dibagi ${k} tanpa sisa.`,
+      errorTag: 'Mengira kelipatan sama dengan faktor' }, c, shuffle(w).slice(0, 3));
+  },
+  banyakFaktor() {
+    const N = pick([12, 16, 18, 20, 24, 28, 30, 36, 40, 42, 48]); const c = factors(N).length;
+    return build({ kompetensi: 'faktor', level: 2, q: `Ada berapa faktor dari ${N}?`,
+      hint: 'Cari semua pasangan perkalian yang hasilnya sama dengan bilangan itu.',
+      explain: `Faktor ${N}: ${factors(N).join(', ')}. Jumlahnya ${c}.`,
+      errorTag: 'Lupa menghitung 1 dan bilangan itu sendiri' }, c, uniqueWrongs(c, [c - 1, c + 1, c + 2, c - 2, N / 2]));
+  },
+  ceritaKelipatan() {
+    const k = pick([4, 5, 6, 8, 10, 12]); const m = rnd(3, 8); const c = k * m;
+    return build({ kompetensi: 'kelipatan', level: 3,
+      q: `Sebuah bus berangkat pertama kali pada menit ke-${k}, lalu berangkat lagi setiap ${k} menit. Pada menit ke berapa bus berangkat untuk ke-${m} kalinya?`,
+      hint: `Keberangkatan terjadi pada kelipatan ${k}. Cari kelipatan ke-${m}.`,
+      explain: `Keberangkatan: ${k}, ${k * 2}, ${k * 3}, ... Kelipatan ke-${m} adalah ${k} × ${m} = ${c}. Jadi bus berangkat ke-${m} pada menit ke-${c}.`,
+      errorTag: `Menjumlahkan ${k} + ${m}, bukan mengalikan` }, c, uniqueWrongs(c, [k + m, c - k, c + k, c + 1, k * (m + 2)]));
+  },
+  ceritaFaktor() {
+    const N = pick([12, 16, 18, 20, 24, 30, 36]); const nama = pick(NAMA); const b = pick(BENDA); const c = factors(N).length;
+    return build({ kompetensi: 'faktor', level: 3,
+      q: `${nama} punya ${N} ${b}. ${nama} ingin membagi semuanya ke beberapa kotak, setiap kotak berisi sama banyak dan tidak ada sisa. Ada berapa pilihan banyak kotak? (1 kotak juga boleh)`,
+      hint: `Banyak kotak harus membagi ${N} tanpa sisa. Cari faktor ${N}.`,
+      explain: `Banyak kotak harus faktor dari ${N}: ${factors(N).join(', ')}. Jadi ada ${c} pilihan.`,
+      errorTag: 'Tidak mengubah soal cerita menjadi faktor' }, c, uniqueWrongs(c, [c - 1, c + 1, c + 2, N / 2, c - 2]));
+  },
+  prima() {
+    const n = pick([7, 9, 11, 13, 15, 17, 21, 23, 25, 27, 29, 33]); const ans = isPrime(n) ? 'Prima' : 'Bukan prima';
+    return { kompetensi: 'faktor', level: 1, q: `Apakah ${n} bilangan prima?`, options: ['Prima', 'Bukan prima'],
+      answerIndex: ['Prima', 'Bukan prima'].indexOf(ans),
+      hint: 'Bilangan prima hanya punya tepat dua faktor: 1 dan dirinya sendiri.',
+      explain: `Faktor ${n}: ${factors(n).join(', ')}. ${isPrime(n) ? 'Hanya dua faktor, jadi prima.' : 'Lebih dari dua faktor, jadi bukan prima.'}`,
+      errorTag: 'Salah menentukan bilangan prima' };
+  },
+};
+
+function makeSession(komp, n = 10) {
+  const names = Object.keys(generators), seen = new Set(), out = []; let guard = 0;
+  while (out.length < n && guard++ < 500) {
+    const q = generators[pick(names)]();
+    if (komp && !komp.includes(q.kompetensi)) continue;
+    if (seen.has(q.q)) continue;
+    seen.add(q.q); out.push(q);
+  }
+  return out;
+}
+const remedial = komp => { for (let i = 0; i < 50; i++) { const q = generators[pick(Object.keys(generators))](); if (q.kompetensi === komp && q.level <= 2) return q; } return generators.faktor(); };
+
+// Indikator: min. 6 jawaban; akurasi 10 jawaban terakhir; "Menguasai" wajib ada soal cerita (level 3) benar.
+function masteryOf(history) {
+  if (history.length < 6) return { label: 'Belum Menguasai', why: 'Baru sedikit latihan (kurang dari 6 soal).' };
+  const last = history.slice(-10), acc = last.filter(h => h.ok).length / last.length;
+  const cerita = last.some(h => h.level === 3 && h.ok);
+  if (acc >= 0.8 && cerita) return { label: 'Menguasai', why: 'Akurasi ≥ 80% dan sudah benar pada soal cerita.' };
+  if (acc >= 0.8) return { label: 'Sedang Berkembang', why: 'Akurasi baik, tetapi belum benar pada soal cerita.' };
+  if (acc >= 0.5) return { label: 'Sedang Berkembang', why: 'Akurasi 50–79%.' };
+  return { label: 'Belum Menguasai', why: 'Akurasi di bawah 50%.' };
+}
+
+const KEY = 'petualangan-pintar-v1';
+const blank = () => ({ profil: null, xp: 0, riwayat: [] });
+const load = () => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } };
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { console.error(e); } };
+const exportJSON = s => JSON.stringify(s, null, 2);
+const importJSON = t => { const o = JSON.parse(t); if (!Array.isArray(o.riwayat)) throw new Error('Format tidak valid'); return { ...blank(), ...o }; };
+const level = xp => Math.floor(xp / 100) + 1;
+
+// Pilot kelas 4: topik "Faktor dan Kelipatan". Bagian A–J mengikuti standar master prompt.
+const grid = (r, c) => { const s = 22; let d = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) d += `<circle cx="${12 + j * s}" cy="${12 + i * s}" r="8" fill="#F2A900"/>`; return `<svg viewBox="0 0 ${c * s + 4} ${r * s + 4}" role="img" aria-label="${r} baris, masing-masing ${c} benda" style="max-width:${c * s + 4}px">${d}</svg>`; };
+const kelas4 = [{
+  id: 'faktor-kelipatan', judul: 'Faktor dan Kelipatan', kompetensi: ['faktor', 'kelipatan'],
+  bagian: [
+    { j: 'A. Apa yang akan dipelajari?', h: '<p>Kamu akan belajar mencari <b>faktor</b> (cara membagi rata tanpa sisa) dan <b>kelipatan</b> (hasil loncat dengan langkah yang sama).</p>' },
+    { j: 'B. Mengapa penting?', h: '<p>Saat membagi 12 kue ke beberapa kotak sama rata, atau menghitung jadwal bus yang berangkat tiap 5 menit, kamu memakai faktor dan kelipatan.</p>' },
+    { j: 'C. Konsep dasar', h: '<p><b>Faktor</b> dari 12 adalah bilangan yang membagi 12 tanpa sisa. <b>Kelipatan</b> dari 3 adalah 3, 6, 9, 12, ... (hasil 3 × 1, 3 × 2, 3 × 3, ...).</p>' },
+    { j: 'D. Ilustrasi: 12 benda disusun rata', h: '<p>Setiap susunan rapi menunjukkan sepasang faktor:</p>' + grid(1, 12) + '<p>1 × 12</p>' + grid(2, 6) + '<p>2 × 6</p>' + grid(3, 4) + '<p>3 × 4</p><p>Maka faktor 12 adalah 1, 2, 3, 4, 6, 12.</p>' },
+    { j: 'E. Contoh sehari-hari', h: '<p>Ibu punya 12 kue. Kue bisa dimasukkan ke 1, 2, 3, 4, 6, atau 12 kotak dengan isi sama banyak. Tidak bisa ke 5 kotak, karena ada sisa.</p>' },
+    { j: 'F. Contoh soal dan pembahasan', h: `
+      <p><b>1. (Mudah)</b> Apakah 4 faktor dari 12?<br>Diketahui: 12 dan 4. Ditanya: apakah 12 habis dibagi 4. Cara: 12 ÷ 4 = 3 tanpa sisa. Jawab: <b>ya</b>.</p>
+      <p><b>2. (Sedang)</b> Tulis 4 kelipatan pertama dari 6.<br>Cara: 6 × 1, 6 × 2, 6 × 3, 6 × 4. Jawab: <b>6, 12, 18, 24</b>. Kita mengalikan karena kelipatan adalah loncatan 6 yang berulang.</p>
+      <p><b>3. (Cerita)</b> Ayu punya 18 permen, dibagi ke kotak sama rata tanpa sisa. Berapa pilihan banyak kotak?<br>Cara berpikir: banyak kotak harus membagi 18 tanpa sisa, yaitu faktor 18 = 1, 2, 3, 6, 9, 18. Jawab: <b>6 pilihan</b>.</p>` },
+    { j: 'G. Kesalahan yang sering terjadi', h: '<p>Anak menjawab "faktor dari 6 adalah 12" karena tertukar. <b>Salah:</b> 12 adalah kelipatan 6, bukan faktor. Faktor tidak pernah lebih besar dari bilangannya; kelipatan tidak pernah lebih kecil.</p>' },
+    { j: 'I. Rangkuman', h: '<p><b>Faktor:</b> membagi tanpa sisa, selalu ≤ bilangannya.<br><b>Kelipatan:</b> hasil perkalian berulang, selalu ≥ bilangannya.</p>' },
+    { j: 'J. Evaluasi pemahaman', h: '<p>Jelaskan dengan kata-katamu: mengapa 7 faktor dari 21, tetapi 21 bukan faktor dari 7? Lalu kerjakan latihan di bawah (level 1 sampai 3, termasuk soal cerita).</p>' },
+  ],
+}];
+
+
+
+
+
+let S = load(); const $ = document.getElementById('app'); let sesi = null;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KOMP = { faktor: 'Faktor', kelipatan: 'Kelipatan' };
+const commit = () => save(S);
+
+function setup() {
+  $.innerHTML = `<h1>Halo, ayo mulai petualangan!</h1><div class="panel"><label for="nm">Nama kamu</label><input id="nm" autocomplete="off">
+  <label for="kl">Kelas</label><select id="kl" style="font:inherit;padding:.6rem;border-radius:12px;width:100%"><option value="4">Kelas 4 (materi tersedia)</option></select>
+  <p><small>Kelas lain belum tersedia. Data hanya tersimpan di perangkat ini.</small></p><button id="go">Mulai</button></div>`;
+  document.getElementById('go').onclick = () => { const n = document.getElementById('nm').value.trim(); if (!n) return document.getElementById('nm').focus(); S.profil = { nama: n, kelas: 4 }; commit(); route(); };
+}
+function stats() {
+  const by = {}; for (const k in KOMP) by[k] = S.riwayat.filter(h => h.komp === k);
+  return by;
+}
+function beranda() {
+  const by = stats(), total = S.riwayat.length, benar = S.riwayat.filter(h => h.ok).length;
+  const lemah = Object.keys(KOMP).sort((a, b) => ['Belum Menguasai', 'Sedang Berkembang', 'Menguasai'].indexOf(masteryOf(by[a]).label) - ['Belum Menguasai', 'Sedang Berkembang', 'Menguasai'].indexOf(masteryOf(by[b]).label))[0];
+  $.innerHTML = `<h1>Hai, ${esc(S.profil.nama)}!</h1><div class="panel"><span class="stat"><b>${S.xp}</b>XP</span><span class="stat"><b>${level(S.xp)}</b>Level</span><span class="stat"><b>${total}</b>soal dikerjakan</span></div>
+  <div class="panel"><h2 style="margin:0">Berikutnya</h2><p>${total ? `Latih lagi <b>${KOMP[lemah]}</b>, karena itu yang paling perlu dikuatkan.` : 'Mulai dengan membaca materi Faktor dan Kelipatan.'}</p><a class="btn" href="#/materi">Belajar materi</a> <a class="btn" href="#/latihan">Latihan 10 soal</a></div>`;
+}
+function materi() {
+  $.innerHTML = '<h1>Kelas 4: Faktor dan Kelipatan</h1>' + kelas4[0].bagian.map(b => `<section class="panel"><h2 style="margin-top:0">${b.j}</h2>${b.h}</section>`).join('') + '<a class="btn" href="#/latihan">Kerjakan latihan</a>';
+}
+function latihan() {
+  if (!sesi) sesi = { qs: makeSession(kelas4[0].kompetensi, 10), i: 0, benar: 0 };
+  const { qs, i } = sesi;
+  if (i >= qs.length) { const sk = Math.round(sesi.benar / sesi.total * 100); const t = sesi.total; sesi = null;
+    $.innerHTML = `<h1>Sesi selesai!</h1><div class="panel"><span class="stat"><b>${sk}%</b>benar</span><p>Kamu menjawab benar pada ${Math.round(sk * t / 100)} dari ${t} soal.</p></div><a class="btn" href="#/latihan">Latihan lagi</a> <a class="btn" href="#/orangtua">Lihat perkembangan</a>`; return; }
+  sesi.total = qs.length; const q = qs[i];
+  $.innerHTML = `<p>Soal ${i + 1} dari ${qs.length}</p><div class="bar"><i style="width:${i / qs.length * 100}%"></i></div><h2>${esc(q.q)}</h2><div id="ops">${q.options.map((o, j) => `<button class="opsi" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;
+  $.querySelectorAll('.opsi').forEach(b => b.onclick = () => jawab(q, +b.dataset.j));
+}
+function jawab(q, j) {
+  const ok = j === q.answerIndex; document.querySelectorAll('.opsi').forEach((b, k) => { b.disabled = true; if (k === q.answerIndex) b.classList.add('benar'); else if (k === j) b.classList.add('salah'); });
+  S.riwayat.push({ komp: q.kompetensi, level: q.level, ok, err: ok ? null : q.errorTag, t: Date.now() }); if (ok) { S.xp += 10; sesi.benar++; } commit();
+  let teks;
+  if (ok) teks = `<div class="fb"><b>Tepat sekali!</b> ${esc(q.explain)}</div>`;
+  else { teks = `<div class="fb x"><b>Belum tepat, tidak apa-apa.</b> Petunjuk: ${esc(q.hint)}<br>${esc(q.explain)}<br><small>Satu soal sejenis akan muncul lagi untuk latihan ulang.</small></div>`; sesi.qs.push(remedial(q.kompetensi)); }
+  document.getElementById('fb').innerHTML = teks + '<button id="nx">Lanjut</button>';
+  document.getElementById('nx').focus(); document.getElementById('nx').onclick = () => { sesi.i++; latihan(); };
+}
+function orangtua() {
+  const by = stats(), total = S.riwayat.length, benar = S.riwayat.filter(h => h.ok).length;
+  if (!total) { $.innerHTML = '<h1>Perkembangan belajar</h1><div class="panel">Belum ada data latihan. Kerjakan latihan dulu agar perkembangan terlihat.</div>'; return; }
+  const err = {}; S.riwayat.filter(h => !h.ok).forEach(h => err[h.err] = (err[h.err] || 0) + 1);
+  const topErr = Object.entries(err).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const rows = Object.keys(KOMP).map(k => { const h = by[k], m = masteryOf(h), acc = h.length ? Math.round(h.filter(x => x.ok).length / h.length * 100) : 0;
+    const cerita = h.filter(x => x.level === 3); const ca = cerita.length ? Math.round(cerita.filter(x => x.ok).length / cerita.length * 100) + '%' : 'belum ada';
+    return `<div class="panel"><b>${KOMP[k]}</b>: ${m.label}<div class="bar" role="img" aria-label="Akurasi ${acc}%"><i style="width:${acc}%"></i></div><small>${h.length} soal, akurasi ${acc}%, soal cerita ${ca}. ${m.why}</small></div>`; }).join('');
+  const saran = Object.keys(KOMP).filter(k => by[k].length).map(k => { const m = masteryOf(by[k]);
+    return m.label === 'Menguasai' ? `${KOMP[k]}: sudah baik, boleh lanjut ke tantangan berikutnya.` : by[k].length < 6 ? `${KOMP[k]}: datanya belum cukup, lanjutkan latihan.` : `${KOMP[k]}: ${m.why} Dampingi anak mengulang materi lalu latihan lagi.`; });
+  $.innerHTML = `<h1>Perkembangan belajar: ${esc(S.profil.nama)}</h1><div class="panel"><span class="stat"><b>${total}</b>soal</span><span class="stat"><b>${Math.round(benar / total * 100)}%</b>benar</span><span class="stat"><b>${S.xp}</b>XP</span></div>${rows}
+  <h2>Kesalahan yang sering terjadi</h2><div class="panel">${topErr.length ? topErr.map(([e, n]) => `${esc(e)} (${n}×)`).join('<br>') : 'Belum ada kesalahan tercatat.'}</div>
+  <h2>Saran pendampingan</h2><div class="panel">${saran.map(esc).join('<br>')}</div>
+  <h2>Cadangkan data</h2><div class="panel"><button id="ex">Unduh cadangan</button> <label for="im" style="display:inline">Pulihkan dari file</label> <input id="im" type="file" accept=".json"><p><small>Data hanya ada di perangkat dan browser ini, tidak otomatis tersinkron.</small></p></div>`;
+  document.getElementById('ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportJSON(S)], { type: 'application/json' })); a.download = 'petualangan-pintar-cadangan.json'; a.click(); };
+  document.getElementById('im').onchange = async e => { try { S = importJSON(await e.target.files[0].text()); commit(); orangtua(); } catch (x) { alert('File tidak bisa dipakai: ' + x.message); } };
+}
+function route() {
+  if (!S.profil) return setup();
+  const r = location.hash.replace('#/', ''); if (r !== 'latihan') sesi = null;
+  ({ materi, latihan, orangtua }[r] || beranda)(); $.focus();
+}
+addEventListener('hashchange', route); route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+})();
+</script>
 </body></html>
