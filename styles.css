@@ -1,0 +1,17 @@
+:root{--langit:#EAF6FF;--tinta:#0F2A43;--surya:#F2A900;--daun:#1F8A63;--ungu:#5B3FB5;--salah:#B83257;--garis:#B9D7EE;--putih:#fff}
+@media(prefers-color-scheme:dark){:root{--langit:#0B1B2B;--tinta:#E8F3FC;--garis:#2A4A66;--putih:#12293D;--daun:#4FD1A0;--ungu:#B7A3FF;--salah:#FF8FA8}}
+*{box-sizing:border-box}body{margin:0;background:var(--langit);color:var(--tinta);font:18px/1.6 ui-rounded,Nunito,"Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#0F2A43;color:#fff}
+.brand{font-size:1.4rem;font-weight:800;color:var(--surya);text-decoration:none}
+nav a{color:#fff;text-decoration:none;padding:.6rem .8rem;border-radius:12px;display:inline-block;min-height:44px}nav a:hover{background:#ffffff22}
+main{max-width:760px;margin:0 auto;padding:1.25rem 1rem 4rem}h1{font-size:2rem;line-height:1.2}h2{margin-top:2rem}
+.panel{background:var(--putih);border:2px solid var(--garis);border-radius:20px;padding:1rem 1.25rem;margin:1rem 0}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:.6rem 1.2rem;border-radius:14px;border:2px solid var(--tinta);background:var(--surya);color:#0F2A43;cursor:pointer;text-decoration:none;display:inline-block}
+button.opsi{display:block;width:100%;text-align:left;background:var(--putih);color:var(--tinta);margin:.5rem 0;border-color:var(--garis)}
+button.opsi:hover{border-color:var(--ungu)}button.benar{border-color:var(--daun);background:var(--daun);color:#fff}button.salah{border-color:var(--salah)}
+:focus-visible{outline:4px solid var(--ungu);outline-offset:2px}
+.stat{display:inline-block;margin:0 1.5rem .5rem 0}.stat b{font-size:2rem;display:block}
+.bar{height:16px;background:var(--garis);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--daun)}
+svg{display:block;width:100%;height:auto;margin:.5rem 0}input{font:inherit;padding:.6rem;border-radius:12px;border:2px solid var(--garis);width:100%;background:var(--putih);color:var(--tinta)}
+label{display:block;margin:.8rem 0 .2rem;font-weight:700}.fb{border-left:6px solid var(--daun);padding-left:1rem;margin:1rem 0}.fb.x{border-color:var(--salah)}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .1s}button:active{transform:scale(.97)}}
